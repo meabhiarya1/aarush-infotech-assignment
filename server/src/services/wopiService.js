@@ -44,17 +44,14 @@ class WopiService {
   }
 
   /**
-   * Generate Office Online viewer URL
+   * Generate viewer URL
    * @param {string} fileId - File identifier
    * @param {string} accessToken - WOPI access token
-   * @returns {string} Office Online viewer URL
+   * @returns {string} Document viewer URL
    */
   generateViewerUrl(fileId, accessToken) {
-    const wopiSrc = encodeURIComponent(
-      `${wopiConfig.wopiHostUrl}/wopi/files/${fileId}`
-    );
-    
-    return `${wopiConfig.officeOnlineUrl}?src=${wopiSrc}&access_token=${accessToken}`;
+    // Return direct file URL for client-side rendering
+    return `${wopiConfig.wopiHostUrl}/wopi/files/${fileId}/contents?access_token=${accessToken}`;
   }
 }
 
