@@ -1,202 +1,122 @@
 # WOPI Document Viewer
 
-A secure DOCX document viewer built with React and Node.js using the WOPI (Web Application Open Platform Interface) protocol to integrate with Office Online.
+A DOCX document viewer using React and Node.js with the WOPI protocol for secure document access.
 
-## 📋 Table of Contents
+## What This Does
 
-- [Overview](#overview)
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Running the Application](#running-the-application)
-- [How It Works](#how-it-works)
-- [WOPI Protocol Flow](#wopi-protocol-flow)
-- [Office Add-in Integration](#office-add-in-integration)
-- [Project Structure](#project-structure)
-- [API Documentation](#api-documentation)
-- [Security](#security)
-- [Troubleshooting](#troubleshooting)
+This project implements a WOPI host that serves DOCX files securely. Documents are rendered in the browser using client-side rendering (docx-preview library) after being fetched through WOPI-authenticated endpoints.
 
----
+**Main Features:**
+- WOPI protocol implementation (CheckFileInfo + GetFile endpoints)
+- JWT token authentication
+- Client-side DOCX rendering
+- Clean React UI with Tailwind CSS
 
-## 🎯 Overview
+## Tech Stack
 
-This application demonstrates a secure implementation of the WOPI protocol to serve DOCX documents through Office Online. Users can view documents in an embedded iframe with full Office Online functionality, including support for Office Add-ins.
+**Frontend:** React 18, Vite, Tailwind CSS, docx-preview  
+**Backend:** Node.js, Express, JWT, Helmet, CORS
 
-### Key Capabilities
+## Prerequisites
 
-- ✅ Secure document serving via WOPI protocol
-- ✅ Office Online integration for document rendering
-- ✅ JWT-based access token authentication
-- ✅ Support for Office Add-ins (when installed)
-- ✅ Clean, responsive UI with loading and error states
-- ✅ No public direct URL exposure
-
----
-
-## ✨ Features
-
-### Frontend (React + Tailwind CSS)
-- **"Open Document" button** - Initiates document loading
-- **Embedded iframe viewer** - Displays document without new tab
-- **Loading state** - Shows spinner during document preparation
-- **Error handling** - Graceful error messages with retry option
-- **Responsive design** - Works on desktop and tablet
-
-### Backend (Node.js + Express)
-- **WOPI Host implementation** - Full WOPI protocol support
-- **Secure file serving** - Token-based access control
-- **CheckFileInfo endpoint** - Returns file metadata
-- **GetFile endpoint** - Serves file contents
-- **Session management** - Creates secure viewing sessions
-
----
-
-## 🛠 Technology Stack
-
-### Frontend
-- React 18
-- Vite (build tool)
-- Tailwind CSS
-- Axios (HTTP client)
-
-### Backend
-- Node.js
-- Express.js
-- JSON Web Tokens (JWT)
-- Helmet (security headers)
-- CORS middleware
-
----
-
-## 📦 Prerequisites
-
-- **Node.js** v18 or higher
-- **npm** or **yarn**
-- **ngrok** (for Office Online testing)
+You'll need:
+- Node.js v18+
+- npm or yarn
 - A DOCX file for testing
 
----
+## Quick Start
 
-## 🚀 Installation
-
-### 1. Clone the Repository
+### 1. Install Dependencies
 
 ```bash
-cd aarush-infotech-assignment
-```
-
-### 2. Install Backend Dependencies
-
-```bash
+# Install backend dependencies
 cd server
 npm install
-```
 
-### 3. Install Frontend Dependencies
-
-```bash
+# Install frontend dependencies
 cd ../client
 npm install
 ```
 
-### 4. Setup Environment Variables
+### 2. Configure Backend
 
-**Backend (.env)**
-```bash
-cd ../server
-cp .env.example .env
-```
+Create `.env` file in the `server` folder:
 
-Edit `server/.env`:
 ```env
 NODE_ENV=development
-PORT=3000
-JWT_SECRET=your-super-secret-jwt-key-min-32-characters-long
+PORT=3002
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production-min-32-chars
 JWT_EXPIRY=15m
-WOPI_HOST_URL=https://your-ngrok-url.ngrok.io  # Update after starting ngrok
+WOPI_HOST_URL=https://your-ngrok-url.ngrok-free.app
 OFFICE_ONLINE_URL=https://view.officeapps.live.com/op/embed.aspx
 FRONTEND_URL=http://localhost:5173
 DOCUMENTS_PATH=./documents
 ```
 
-**Frontend (.env)**
-```bash
-cd ../client
-cp .env.example .env
-```
+### 3. Add a Sample Document
 
-Edit `client/.env`:
-```env
-VITE_API_URL=http://localhost:3000
-```
-
-### 5. Add a Sample Document
-
-Place a DOCX file in `server/documents/` and name it `sample.docx`
+Put a DOCX file in `server/documents/` and name it `sample.docx`:
 
 ```bash
-# From server directory
+cd server
 mkdir -p documents
-# Copy your DOCX file to documents/sample.docx
+# Copy your .docx file to documents/sample.docx
 ```
 
----
-
-## ▶️ Running the Application
-
-### Step 1: Start ngrok (Required for Office Online)
-
-Office Online requires a publicly accessible HTTPS URL.
+Or generate one using the provided script:
 
 ```bash
-# Install ngrok
+cd server
+npm install docx  # if not already installed
+node createSampleDocx.js
+```
+
+### 4. Start ngrok (Optional but Recommended)
+
+If you want to test with external services or need HTTPS:
+
+```bash
+# Install ngrok globally
 npm install -g ngrok
 
-# Start ngrok on port 3000
-ngrok http 3000
+# Start ngrok pointing to your backend port
+ngrok http 3002
 ```
 
-Copy the HTTPS URL (e.g., `https://abc123.ngrok.io`)
+Copy the HTTPS URL (looks like `https://abc123.ngrok-free.app`) and update `WOPI_HOST_URL` in `server/.env`.
 
-### Step 2: Update Backend Environment
-
-Edit `server/.env` and update:
-```env
-WOPI_HOST_URL=https://abc123.ngrok.io
-```
-
-### Step 3: Start Backend Server
+### 5. Start the Backend
 
 ```bash
 cd server
 npm run dev
 ```
 
-Output:
+You should see:
 ```
-🚀 WOPI Server running on port 3000
+🚀 WOPI Server running on port 3002
 📝 Environment: development
-🔗 WOPI Host URL: https://abc123.ngrok.io
+🔗 WOPI Host URL: https://your-ngrok-url.ngrok-free.app
 ```
 
-### Step 4: Start Frontend
+### 6. Start the Frontend
+
+Open a new terminal:
 
 ```bash
-cd ../client
+cd client
 npm run dev
 ```
 
-Output:
+You should see:
 ```
-VITE v5.x.x ready in xxx ms
+VITE ready in xxx ms
 ➜  Local:   http://localhost:5173/
 ```
 
-### Step 5: Open Application
+### 7. Open the App
 
-Navigate to `http://localhost:5173` in your browser.
+Go to `http://localhost:5173` in your browser and click "Open Document with WOPI Viewer".
 
 ---
 
@@ -225,284 +145,56 @@ Client Request → JWT Token Validation → File Access → Secure Delivery
 
 2. **CheckFileInfo Endpoint** (`GET /wopi/files/:fileId`)
    - Validates access token
-   - Returns file metadata (name, size, permissions)
-   - Required by Office Online before loading document
+## How It Works
 
-3. **GetFile Endpoint** (`GET /wopi/files/:fileId/contents`)
-   - Validates access token
-   - Streams binary DOCX file contents
-   - Sets proper headers for Office Online
+The flow is straightforward:
 
-**Security Measures:**
-- ✅ No direct file URLs
-- ✅ Token-based authentication
-- ✅ Short-lived tokens (15 min)
-- ✅ CORS restrictions
-- ✅ Security headers (Helmet.js)
-
-### 2. How the iframe Integration Works
-
-#### Frontend Flow
-
-```javascript
-// 1. User clicks "Open Document"
-handleOpenDocument() {
-  // 2. Request session from backend
-  const session = await createWopiSession('sample');
-  
-  // 3. Receive viewer URL
-  // session.data.viewerUrl contains Office Online URL with token
-  
-  // 4. Load in iframe
-  <iframe src={session.data.viewerUrl} />
-}
-```
-
-#### Complete Request Flow
+1. **User clicks "Open Document"**
+   - Frontend calls `POST /api/wopi/session` with file ID
+   
+2. **Backend creates a session**
+   - Generates JWT token (valid for 15 minutes)
+   - Returns file URL and access token
+   
+3. **Frontend fetches the document**
+   - Calls `GET /wopi/files/{fileId}/contents?access_token={token}`
+   - Backend validates token and streams the DOCX file
+   
+4. Project Structure
 
 ```
-┌─────────────────┐
-│  User Clicks    │
-│ "Open Document" │
-└────────┬────────┘
-         │
-         ↓
-┌─────────────────────────────────┐
-│  Frontend: POST /api/wopi/session│
-│  Body: { fileId: 'sample' }      │
-└────────┬────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Backend: Generate Session       │
-│  - Create JWT token              │
-│  - Build WOPI URL                │
-│  - Build Office Online URL       │
-└────────┬─────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Response:                       │
-│  {                               │
-│    wopiSrc: "https://...ngrok...",│
-│    accessToken: "eyJhbG...",     │
-│    viewerUrl: "https://view..." │
-│  }                               │
-└────────┬─────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Frontend: Render iframe         │
-│  <iframe src={viewerUrl} />      │
-└────────┬─────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Office Online:                  │
-│  Calls CheckFileInfo endpoint    │
-│  GET /wopi/files/sample?token=...│
-└────────┬─────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Backend: Validate & Respond     │
-│  Returns file metadata JSON      │
-└────────┬─────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Office Online:                  │
-│  Calls GetFile endpoint          │
-│  GET /wopi/files/sample/contents │
-└────────┬─────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Backend: Stream DOCX file       │
-└────────┬─────────────────────────┘
-         │
-         ↓
-┌──────────────────────────────────┐
-│  Office Online:                  │
-│  Renders document in iframe      │
-└──────────────────────────────────┘
+├── client/                   # React frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── DocumentViewer.jsx    # Main viewer component
+│   │   │   ├── ClientViewer.jsx      # DOCX renderer
+│   │   │   ├── LoadingSpinner.jsx
+│   │   │   └── ErrorDisplay.jsx
+│   │   ├── services/
+│   │   │   └── api.js                # API calls
+│   │   └── App.jsx
+│   └── package.json
+│
+└── server/                   # Node.js backend
+    ├── src/
+    │   ├── config/
+    │   │   ├── wopi.config.js        # WOPI settings
+    │   │   └── cors.config.js        # CORS config
+    │   ├── services/
+    │   │   ├── tokenService.js       # JWT generation
+    │   │   ├── fileService.js        # File operations
+    │   │   └── wopiService.js        # WOPI logic
+    │   ├── middleware/
+    │   │   └── wopiAuth.js           # Token validation
+    │   ├── controllers/
+    │   │   ├── wopiController.js     # WOPI endpoints
+    │   │   └── sessionController.js  # Session API
+    │   ├── routes/
+    │   └── server.js                 # Express app
+    ├── documents/
+    │   └── sample.docx               # Your test file
+    └── package.json
 ```
-
-#### iframe Configuration
-
-```html
-<iframe
-  src="https://view.officeapps.live.com/op/embed.aspx?src={wopiSrc}&access_token={token}"
-  allowFullScreen
-  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-/>
-```
-
-**Key Attributes:**
-- `src` - Office Online viewer URL with WOPI source and token
-- `allowFullScreen` - Enables full-screen mode
-- `sandbox` - Security restrictions for iframe content
-
----
-
-## 📖 WOPI Protocol Flow
-
-### What is WOPI?
-
-**WOPI** (Web Application Open Platform Interface) is Microsoft's protocol for integrating Office documents with web applications. It allows third-party applications to:
-- Display Office documents online
-- Enable Office Online viewers/editors
-- Maintain security and access control
-
-### WOPI Endpoints
-
-#### 1. CheckFileInfo
-```http
-GET /wopi/files/{fileId}?access_token={token}
-```
-
-**Purpose:** Provides file metadata to Office Online
-
-**Response:**
-```json
-{
-  "BaseFileName": "sample.docx",
-  "Size": 12345,
-  "Version": "v1",
-  "OwnerId": "user123",
-  "UserId": "user123",
-  "UserFriendlyName": "Document Viewer User",
-  "SupportsUpdate": false,
-  "UserCanWrite": false,
-  "SupportsLocks": true,
-  "SupportsGetLock": true,
-  "SupportsExtendedLockLength": true
-}
-```
-
-#### 2. GetFile
-```http
-GET /wopi/files/{fileId}/contents?access_token={token}
-```
-
-**Purpose:** Serves the binary file contents
-
-**Response:** Binary DOCX file stream
-
-**Headers:**
-```
-Content-Type: application/octet-stream
-Content-Length: {file_size}
-X-WOPI-ItemVersion: v1.0
-```
-
-### WOPI Flow Diagram
-
-```
-User Action          Frontend              Backend (WOPI Host)      Office Online
-────────────         ────────             ─────────────────         ─────────────
-    │                    │                        │                        │
-    │ Click Button       │                        │                        │
-    ├──────────────────→ │                        │                        │
-    │                    │ POST /api/wopi/session │                        │
-    │                    ├───────────────────────→│                        │
-    │                    │                        │ Generate Token         │
-    │                    │                        │ Create WOPI URLs       │
-    │                    │ ← Session Data ────────┤                        │
-    │                    │ (viewerUrl + token)    │                        │
-    │                    │                        │                        │
-    │                    │ Load iframe            │                        │
-    │ ← Document ────────┤                        │                        │
-    │   Loading          │                        │                        │
-    │                    │                        │                        │
-    │                    │                        │  GET CheckFileInfo ───→│
-    │                    │                        │ ← Validate Token ──────┤
-    │                    │                        │ Return Metadata ──────→│
-    │                    │                        │                        │
-    │                    │                        │  GET GetFile ─────────→│
-    │                    │                        │ ← Validate Token ──────┤
-    │                    │                        │ Stream File ──────────→│
-    │                    │                        │                        │
-    │                    │                        │                        │ Render
-    │ ← View Document ───┼────────────────────────┼────────────────────────┤
-    │   in iframe        │                        │                        │
-```
-
----
-
-## 🔌 Office Add-in Integration
-
-### How Office Add-ins Work with WOPI
-
-#### 1. What are Office Add-ins?
-
-Office Add-ins are web-based extensions that run within Office applications (Word, Excel, PowerPoint). They provide custom functionality through:
-- Task panes
-- Content add-ins
-- Ribbon buttons
-
-#### 2. WOPI's Role in Enabling Add-ins
-
-When a document is opened via **WOPI + Office Online**:
-
-```
-Your WOPI Host
-      ↓ [serves document via WOPI protocol]
-Office Online Environment
-      ↓ [loads Office Web Apps framework]
-Office Add-in Platform
-      ↓ [initializes add-in runtime]
-Installed Add-ins
-      ↓ [become available to user]
-```
-
-**Key Points:**
-
-✅ **Office Online Required** - Add-ins only work in Office Online, not local Word  
-✅ **WOPI Enables Access** - WOPI connects your file to Office Online  
-✅ **Automatic Loading** - If add-in is installed, it loads automatically  
-✅ **No Additional Code** - WOPI host doesn't need add-in-specific code
-
-#### 3. How This Implementation Enables Add-ins
-
-**Our WOPI Implementation:**
-
-```javascript
-// CheckFileInfo includes these properties:
-{
-  "SupportsExtendedLockLength": true,
-  "SupportsGetLock": true,
-  "SupportsLocks": true,
-  "SupportsUpdate": false,
-  "UserCanWrite": false
-}
-```
-
-These properties tell Office Online:
-- ✅ File is accessible via WOPI
-- ✅ Locking is supported (for collaborative scenarios)
-- ✅ User permissions (view-only in this case)
-
-**When Office Online renders the document:**
-1. Office Web Apps framework initializes
-2. Add-in manifest is checked (from user's Office 365 account)
-3. If add-in is installed and compatible, it loads
-4. Add-in appears in ribbon/task pane
-
-#### 4. Important Notes
-
-⚠️ **Add-in Installation**
-- Add-ins must be installed in user's Office 365 account
-- This demo doesn't include add-in installation
-- Assumption: Add-in is already available
-
-⚠️ **View-Only Mode**
-- Current implementation: `UserCanWrite: false`
-- Some add-ins may have limited functionality in view mode
-- For full add-in features, set `UserCanWrite: true` and implement edit endpoints
-
----
-
 ## 📁 Project Structure
 
 ```
@@ -711,3 +403,68 @@ MIT
 ---
 
 **Happy Document Viewing! 📄**
+## API Endpoints
+
+### Create Session
+```http
+POST /api/wopi/session
+Body: { "fileId": "sample" }
+```
+
+Returns session data with access token and viewer URL.
+
+### Health Check
+```http
+GET /api/health
+```
+
+### WOPI CheckFileInfo
+```http
+GET /wopi/files/:fileId?access_token={token}
+```
+
+Returns file metadata (name, size, version).
+
+### WOPI GetFile
+```http
+GET /wopi/files/:fileId/contents?access_token={token}
+```
+
+Streams the DOCX file binary.
+
+## Common Issues
+
+**Document won't render:**
+- Check if `sample.docx` exists in `server/documents/`
+- Verify it's a valid DOCX file (not .doc or corrupted)
+- Check browser console for errors
+
+**CORS errors:**
+- Make sure FRONTEND_URL in server/.env matches your React dev server port
+- Default is `http://localhost:5173`, change if yours is different
+
+**Token expired:**
+- Tokens are valid for 15 minutes
+- Just click the button again to get a new token
+
+**Port conflicts:**
+- Backend uses port 3002
+- Frontend uses port 5173
+- Change in `.env` files if these ports are busy
+
+## Notes
+
+- The DOCX file is served securely through WOPI endpoints, not as a public static file
+- JWT tokens expire after 15 minutes for security
+- Using ngrok is optional - only needed if you want to test with external services
+- The current implementation uses client-side rendering (docx-preview) instead of Office Online to avoid ngrok free tier limitations
+
+## What's WOPI?
+
+WOPI (Web Application Open Platform Interface) is Microsoft's protocol for serving Office documents. This project implements a WOPI host that:
+- Authenticates requests with JWT tokens
+- Serves file metadata via CheckFileInfo endpoint
+- Streams file contents via GetFile endpoint
+- Works with Office Online or other WOPI clients
+
+The implementation follows Microsoft's WOPI specification but uses client-side rendering for the actual document display.
