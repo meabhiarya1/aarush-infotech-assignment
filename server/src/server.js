@@ -10,7 +10,7 @@ const apiRoutes = require('./routes/api.routes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3002;
 
 // Security middleware
 app.use(helmet({
@@ -61,7 +61,7 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`🚀 WOPI Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🔗 WOPI Host URL: ${process.env.WOPI_HOST_URL || 'http://localhost:3000'}`);
+  console.log(`🔗 WOPI Host URL: ${process.env.WOPI_HOST_URL || 'http://localhost:3002'}`);
   console.log(`\n⚠️  Remember to start ngrok for Office Online integration:`);
   console.log(`   ngrok http ${PORT}\n`);
 });
